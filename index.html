@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLATech A+ Core 2 (220-1202) Lab Simulator | Practice & Exam Mode</title>
+  <meta name="description" content="MLATech A+ Core 2 (220-1202) lab simulator offers realistic Practice Mode and Exam Mode with MCQ, MSQ, PBQ-style questions, review tools, and mobile-friendly design." />
+  <meta name="keywords" content="CompTIA A+, A+ Core 2, 220-1202, lab simulator, exam simulator, practice test, PBQ, MCQ, MSQ, MLATech, Mohammad Lotfi, mohammadlotfi.com" />
+  <link rel="canonical" href="https://mohammadlotfi.com/" />
+  <meta property="og:title" content="MLATech A+ Core 2 (220-1202) Lab Simulator" />
+  <meta property="og:description" content="Realistic CompTIA A+ Core 2 practice and exam simulation with mobile-friendly design and original questions." />
+  <meta property="og:url" content="https://mohammadlotfi.com/" />
+  <meta property="og:site_name" content="MLATech" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#0f172a'
+            }
+          },
+          boxShadow: {
+            soft: '0 12px 32px rgba(15, 23, 42, 0.08)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .glass { backdrop-filter: blur(8px); background: rgba(255,255,255,0.85); }
+    .question-stem code, .explanation code, .pbq code { background:#e2e8f0; padding:0.1rem 0.3rem; border-radius:0.3rem; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900">
+  <div id="app" class="min-h-screen"></div>
+
+  <script>
+    const DOMAIN_INFO = [
+      { id: '1.0', name: 'Operating Systems', weight: 28, count: 25 },
+      { id: '2.0', name: 'Security', weight: 28, count: 5 },
+      { id: '3.0', name: 'Software Troubleshooting', weight: 23, count: 0 },
+      { id: '4.0', name: 'Operational Procedures', weight: 21, count: 0 }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        domain: '1.0',
+        objective: '1.1',
+        type: 'mcq',
+        stem: 'A user needs to keep personal files while refreshing a sluggish Windows 11 workstation to a stable state. Which recovery option best fits the request?',
+        choices: [
+          'Clean install from bootable USB',
+          'Reset this PC with Keep my files',
+          'Delete the user profile manually',
+          'Disable startup applications only'
+        ],
+        answer: [1],
+        explanation: 'Reset this PC with Keep my files reinstalls Windows while preserving user data in the profile.'
+      },
+      {
+        id: 2,
+        domain: '1.0',
+        objective: '1.1',
+        type: 'mcq',
+        stem: 'Which Windows utility is best for creating and managing partitions on a local drive with a graphical interface?',
+        choices: ['Disk Cleanup', 'Disk Management', 'System Configuration', 'Performance Monitor'],
+        answer: [1],
+        explanation: 'Disk Management provides GUI-based partition, format, and drive-letter tasks.'
+      },
+      {
+        id: 3,
+        domain: '1.0',
+        objective: '1.2',
+        type: 'msq',
+        stem: 'A technician is troubleshooting a boot problem from Windows Recovery Environment. Which tools are appropriate to try first? Select TWO.',
+        choices: ['Startup Repair', 'Task Scheduler', 'System Restore', 'Character Map', 'Magnifier'],
+        answer: [0,2],
+        explanation: 'Startup Repair and System Restore are standard WinRE recovery choices for many boot and configuration failures.'
+      },
+      {
+        id: 4,
+        domain: '1.0',
+        objective: '1.2',
+        type: 'mcq',
+        stem: 'Which command repairs core Windows image files by checking the component store online?',
+        choices: ['sfc /scannow', 'chkdsk /f', 'DISM /Online /Cleanup-Image /RestoreHealth', 'ipconfig /flushdns'],
+        answer: [2],
+        explanation: 'DISM with /RestoreHealth repairs the Windows image, often before rerunning SFC.'
+      },
+      {
+        id: 5,
+        domain: '1.0',
+        objective: '1.3',
+        type: 'mcq',
+        stem: 'Which Windows edition feature is specifically designed to encrypt entire drives for data-at-rest protection?',
+        choices: ['Remote Assistance', 'BitLocker', 'Clipboard history', 'Storage Sense'],
+        answer: [1],
+        explanation: 'BitLocker provides full-volume encryption for supported editions and hardware.'
+      },
+      {
+        id: 6,
+        domain: '1.0',
+        objective: '1.3',
+        type: 'msq',
+        stem: 'A user says the PC is slow immediately after logon. Which startup-related tools or locations should a technician check first? Select TWO.',
+        choices: ['Task Manager Startup tab', 'Disk Management', 'Services console', 'Event Viewer custom views only', 'Character Map'],
+        answer: [0,2],
+        explanation: 'Startup apps and services are common causes of post-logon slowdown.'
+      },
+      {
+        id: 7,
+        domain: '1.0',
+        objective: '1.4',
+        type: 'mcq',
+        stem: 'Which file system should be used for a Windows system drive that needs permissions, compression, and support for large files?',
+        choices: ['FAT32', 'exFAT', 'NTFS', 'ext4'],
+        answer: [2],
+        explanation: 'NTFS is the standard Windows file system for local system volumes.'
+      },
+      {
+        id: 8,
+        domain: '1.0',
+        objective: '1.4',
+        type: 'mcq',
+        stem: 'A USB flash drive must be readable by Windows and macOS and hold files larger than 4 GB. Which file system is the best fit?',
+        choices: ['FAT32', 'exFAT', 'ReFS', 'NTFS'],
+        answer: [1],
+        explanation: 'exFAT is widely supported across modern operating systems and avoids FAT32 size limits.'
+      },
+      {
+        id: 9,
+        domain: '1.0',
+        objective: '1.5',
+        type: 'mcq',
+        stem: 'Which utility is best for viewing CPU, memory, disk, and network usage in real time with per-process detail?',
+        choices: ['Task Manager', 'Disk Cleanup', 'Resource Monitor', 'Services'],
+        answer: [2],
+        explanation: 'Resource Monitor gives deeper real-time process and resource data than basic Task Manager views.'
+      },
+      {
+        id: 10,
+        domain: '1.0',
+        objective: '1.5',
+        type: 'msq',
+        stem: 'Which command-line tools are commonly used to diagnose TCP/IP configuration on Windows? Select TWO.',
+        choices: ['ipconfig', 'gpupdate', 'ping', 'cipher', 'whoami'],
+        answer: [0,2],
+        explanation: 'ipconfig verifies local addressing and ping tests reachability.'
+      },
+      {
+        id: 11,
+        domain: '1.0',
+        objective: '1.6',
+        type: 'mcq',
+        stem: 'A technician needs to assign a script to run at user sign-in on a Windows system joined to a domain. Which tool is most appropriate?',
+        choices: ['Local Users and Groups', 'Group Policy', 'Registry Editor only', 'DirectX Diagnostic Tool'],
+        answer: [1],
+        explanation: 'Group Policy is designed to apply sign-in scripts and many other centralized settings.'
+      },
+      {
+        id: 12,
+        domain: '1.0',
+        objective: '1.6',
+        type: 'mcq',
+        stem: 'Which command refreshes Group Policy settings immediately from the command line?',
+        choices: ['gpupdate /force', 'sfc /verifyonly', 'net use /delete', 'format /q'],
+        answer: [0],
+        explanation: 'gpupdate /force reapplies policies without waiting for the normal refresh interval.'
+      },
+      {
+        id: 13,
+        domain: '1.0',
+        objective: '1.7',
+        type: 'mcq',
+        stem: 'A Mac user wants to end a frozen app without rebooting. Which built-in feature should they use?',
+        choices: ['Disk Utility', 'Force Quit', 'Time Machine', 'Mission Control'],
+        answer: [1],
+        explanation: 'Force Quit closes an unresponsive application in macOS.'
+      },
+      {
+        id: 14,
+        domain: '1.0',
+        objective: '1.7',
+        type: 'msq',
+        stem: 'Which items are native macOS backup or recovery features? Select TWO.',
+        choices: ['Time Machine', 'Finder', 'Recovery Mode', 'Remote Desktop Connection', 'BitLocker'],
+        answer: [0,2],
+        explanation: 'Time Machine handles backup and Recovery Mode provides repair/reinstall options.'
+      },
+      {
+        id: 15,
+        domain: '1.0',
+        objective: '1.8',
+        type: 'mcq',
+        stem: 'Which Linux command displays the current working directory?',
+        choices: ['pwd', 'ps', 'grep', 'chmod'],
+        answer: [0],
+        explanation: 'pwd prints the current directory path.'
+      },
+      {
+        id: 16,
+        domain: '1.0',
+        objective: '1.8',
+        type: 'msq',
+        stem: 'Which Linux commands can be used to view the contents of a text file? Select TWO.',
+        choices: ['cat', 'less', 'mkdir', 'rm', 'sudo'],
+        answer: [0,1],
+        explanation: 'cat and less both display file contents, though less is better for long output.'
+      },
+      {
+        id: 17,
+        domain: '1.0',
+        objective: '1.8',
+        type: 'mcq',
+        stem: 'Which Linux permission command makes a script executable for the owner only when the current permission is 644?',
+        choices: ['chmod 600 script.sh', 'chmod 744 script.sh', 'chmod 755 script.sh', 'chmod 444 script.sh'],
+        answer: [1],
+        explanation: '744 gives the owner read, write, and execute while group and others remain read-only.'
+      },
+      {
+        id: 18,
+        domain: '1.0',
+        objective: '1.9',
+        type: 'mcq',
+        stem: 'Which Android security method unlocks the device only after matching a registered fingerprint?',
+        choices: ['Biometric authentication', 'Geofencing', 'NFC pairing', 'Airplane mode'],
+        answer: [0],
+        explanation: 'Fingerprint login is a form of biometric authentication.'
+      },
+      {
+        id: 19,
+        domain: '1.0',
+        objective: '1.9',
+        type: 'msq',
+        stem: 'A phone is lost. Which protections reduce risk of data exposure? Select TWO.',
+        choices: ['Enable screen lock', 'Turn off automatic updates', 'Enable remote wipe', 'Increase screen brightness', 'Disable GPS permanently'],
+        answer: [0,2],
+        explanation: 'Screen lock and remote wipe directly protect data on a lost device.'
+      },
+      {
+        id: 20,
+        domain: '1.0',
+        objective: '1.10',
+        type: 'mcq',
+        stem: 'Which Microsoft remote access technology presents a full Windows desktop session over the network?',
+        choices: ['RDP', 'SMB', 'NTP', 'SSH-agent'],
+        answer: [0],
+        explanation: 'RDP provides a remote desktop session.'
+      },
+      {
+        id: 21,
+        domain: '1.0',
+        objective: '1.10',
+        type: 'mcq',
+        stem: 'A technician needs command-line remote administration of a Linux server with encrypted traffic. Which protocol should be used?',
+        choices: ['Telnet', 'FTP', 'SSH', 'TFTP'],
+        answer: [2],
+        explanation: 'SSH provides encrypted remote shell access.'
+      },
+      {
+        id: 22,
+        domain: '1.0',
+        objective: '1.11',
+        type: 'msq',
+        stem: 'Which Windows features can help isolate or protect application execution? Select TWO.',
+        choices: ['Sandbox', 'Hyper-V', 'Paint', 'Snipping Tool', 'WordPad'],
+        answer: [0,1],
+        explanation: 'Windows Sandbox and Hyper-V are associated with isolated or virtualized execution.'
+      },
+      {
+        id: 23,
+        domain: '1.0',
+        objective: '1.11',
+        type: 'mcq',
+        stem: 'Which cloud model typically provides a complete application to end users without customer-managed servers?',
+        choices: ['IaaS', 'PaaS', 'SaaS', 'Colocation'],
+        answer: [2],
+        explanation: 'SaaS delivers the full application as a service.'
+      },
+      {
+        id: 24,
+        domain: '1.0',
+        objective: '1.12',
+        type: 'pbq-order',
+        stem: 'Place the Windows malware-removal workflow in the best order.',
+        prompt: 'Drag conceptually by choosing the step number for each action.',
+        items: [
+          'Enable anti-malware tools and update definitions',
+          'Identify symptoms and quarantine the system',
+          'Schedule scans and educate the user',
+          'Remediate or remove the malware and rescan'
+        ],
+        correctOrder: [1,0,3,2],
+        explanation: 'The standard flow starts by identifying and containing the issue, then updating tools, removing threats, and finally preventing recurrence.'
+      },
+      {
+        id: 25,
+        domain: '1.0',
+        objective: '1.12',
+        type: 'pbq-match',
+        stem: 'Match each Windows tool to the most appropriate task.',
+        prompt: 'Choose one tool for each task.',
+        rows: [
+          { label: 'View boot and application errors', answer: 'Event Viewer' },
+          { label: 'Manage local disks and partitions', answer: 'Disk Management' },
+          { label: 'Inspect advanced real-time resource usage', answer: 'Resource Monitor' }
+        ],
+        options: ['Disk Management', 'Event Viewer', 'Resource Monitor', 'Task Scheduler'],
+        explanation: 'Each tool has a distinct management or diagnostic role.'
+      },
+      {
+        id: 26,
+        domain: '2.0',
+        objective: '2.1',
+        type: 'mcq',
+        stem: 'Which social engineering attack tricks a user into revealing credentials through a fraudulent email message?',
+        choices: ['Phishing', 'Tailgating', 'Shoulder surfing', 'Dumpster diving'],
+        answer: [0],
+        explanation: 'Phishing uses deceptive messages to harvest information.'
+      },
+      {
+        id: 27,
+        domain: '2.0',
+        objective: '2.1',
+        type: 'msq',
+        stem: 'Which signs suggest an email may be malicious? Select TWO.',
+        choices: ['Urgent demand to act immediately', 'Expected sender address and normal wording', 'Unexpected attachment', 'Valid business process already confirmed by phone', 'Previously approved change ticket reference'],
+        answer: [0,2],
+        explanation: 'Urgency and unexpected attachments are common phishing indicators.'
+      },
+      {
+        id: 28,
+        domain: '2.0',
+        objective: '2.2',
+        type: 'mcq',
+        stem: 'A user should prove identity with something they know and something they have. What is this called?',
+        choices: ['Least privilege', 'Multifactor authentication', 'Open authorization', 'Single sign-on'],
+        answer: [1],
+        explanation: 'MFA requires more than one factor category for authentication.'
+      },
+      {
+        id: 29,
+        domain: '2.0',
+        objective: '2.3',
+        type: 'msq',
+        stem: 'Which practices help secure a user account? Select TWO.',
+        choices: ['Use a long unique password', 'Share passwords with a manager', 'Enable MFA', 'Reuse one strong password everywhere', 'Disable screen lock'],
+        answer: [0,2],
+        explanation: 'Long unique passwords and MFA improve account security.'
+      },
+      {
+        id: 30,
+        domain: '2.0',
+        objective: '2.4',
+        type: 'mcq',
+        stem: 'Which principle gives users only the access rights needed to perform their jobs?',
+        choices: ['Open trust', 'Least privilege', 'Full control inheritance', 'Guest access'],
+        answer: [1],
+        explanation: 'Least privilege limits exposure by minimizing permissions.'
+      },
+      {
+    id: 31, domain: '2.0', objective: '2.4', type: 'mcq',
+    stem: 'A company wants to ensure only approved operating system images can boot on laptops. Which feature best supports this goal?',
+    choices: ['Secure Boot', 'BitLocker', 'Windows Update', 'System Restore'],
+    answer: [0],
+    explanation: 'Secure Boot helps ensure trusted boot loaders and OS components are used during startup.'
+  },
+  {
+    id: 32, domain: '2.0', objective: '2.5', type: 'msq',
+    stem: 'Which actions are commonly part of a strong password policy? Select TWO.',
+    choices: ['Require long passphrases', 'Allow shared generic accounts for all staff', 'Use MFA', 'Disable lockout thresholds', 'Reuse the same password yearly'],
+    answer: [0,2],
+    explanation: 'Long passphrases and MFA are strong controls; shared accounts and reused passwords weaken security.'
+  },
+  {
+    id: 33, domain: '2.0', objective: '2.5', type: 'mcq',
+    stem: 'Which Windows feature helps protect user files from ransomware by controlling which apps can modify protected folders?',
+    choices: ['Controlled folder access', 'Disk Defragmenter', 'Remote Assistance', 'Storage Spaces'],
+    answer: [0],
+    explanation: 'Controlled folder access is part of Windows security and can limit unauthorized writes to protected folders.'
+  },
+  {
+    id: 34, domain: '2.0', objective: '2.6', type: 'mcq',
+    stem: 'Which authentication method uses a temporary code generated by an app or token in addition to a password?',
+    choices: ['CAC only', 'Time-based one-time password', 'Root certificate', 'NTFS permissions'],
+    answer: [1],
+    explanation: 'TOTP codes are time-limited and commonly used as a second factor.'
+  },
+  {
+    id: 35, domain: '2.0', objective: '2.6', type: 'msq',
+    stem: 'Which items are valid examples of multifactor authentication factors? Select TWO.',
+    choices: ['Something you know', 'Something you print', 'Something you have', 'Something you borrow', 'Something you type'],
+    answer: [0,2],
+    explanation: 'MFA uses distinct factor categories such as knowledge and possession.'
+  },
+  {
+    id: 36, domain: '2.0', objective: '2.7', type: 'mcq',
+    stem: 'Which Windows utility is best for reviewing authentication failures and security log events on a workstation?',
+    choices: ['Event Viewer', 'Services', 'Task Manager', 'Control Panel'],
+    answer: [0],
+    explanation: 'Event Viewer contains Security logs and other Windows event records.'
+  },
+  {
+    id: 37, domain: '2.0', objective: '2.7', type: 'msq',
+    stem: 'Which log entries or indicators would be useful when investigating suspicious sign-ins? Select TWO.',
+    choices: ['Multiple failed logon attempts', 'Monitor brightness setting', 'Unusual source IP address', 'Printer queue status', 'Desktop wallpaper color'],
+    answer: [0,2],
+    explanation: 'Repeated failures and unusual source addresses are relevant authentication indicators.'
+  },
+  {
+    id: 38, domain: '2.0', objective: '2.8', type: 'mcq',
+    stem: 'Which Windows security feature isolates a potentially risky application inside a lightweight virtual environment?',
+    choices: ['Windows Sandbox', 'Remote Registry', 'Defragment and Optimize Drives', 'Disk Management'],
+    answer: [0],
+    explanation: 'Windows Sandbox provides an isolated disposable environment for testing untrusted software.'
+  },
+  {
+    id: 39, domain: '2.0', objective: '2.8', type: 'pbq-match',
+    stem: 'Match the security control to the best description.',
+    prompt: 'Choose one control for each description.',
+    rows: [
+      { label: 'Allows a user to sign in using a phone prompt or app approval', answer: 'Push authentication' },
+      { label: 'Limits access to only what is needed for the job', answer: 'Least privilege' },
+      { label: 'Verifies a website identity by trusting a certificate chain', answer: 'Certificate authority' }
+    ],
+    options: ['Certificate authority', 'Least privilege', 'Push authentication', 'Firewall'],
+    explanation: 'Each description maps to a common security control used in daily support environments.'
+  },
+  {
+    id: 40, domain: '2.0', objective: '2.9', type: 'mcq',
+    stem: 'A technician needs to preserve evidence while responding to a suspected incident. What is the best first principle?',
+    choices: ['Modify the system to test assumptions', 'Document and preserve the scene', 'Reboot repeatedly until stable', 'Delete suspicious files immediately'],
+    answer: [1],
+    explanation: 'Preserving evidence and documenting actions is essential during incident response.'
+  },
+  {
+    id: 41, domain: '2.0', objective: '2.9', type: 'msq',
+    stem: 'Which actions are appropriate during initial incident response? Select TWO.',
+    choices: ['Contain the threat', 'Publicly disclose credentials', 'Document findings', 'Ignore the event', 'Disable all logging'],
+    answer: [0,2],
+    explanation: 'Containment and documentation are core first-response actions.'
+  },
+  {
+    id: 42, domain: '2.0', objective: '2.10', type: 'mcq',
+    stem: 'Which remote access method should be used when a technician needs encrypted shell access to a Windows or Linux host?',
+    choices: ['Telnet', 'SSH', 'FTP', 'SMBv1'],
+    answer: [1],
+    explanation: 'SSH is the standard encrypted command-line remote access protocol.'
+  },
+  {
+    id: 43, domain: '2.0', objective: '2.10', type: 'mcq',
+    stem: 'Which protocol is commonly used for secure web traffic to a browser?',
+    choices: ['HTTP', 'HTTPS', 'SNMP', 'POP3'],
+    answer: [1],
+    explanation: 'HTTPS uses TLS to protect web traffic in transit.'
+  },
+  {
+    id: 44, domain: '2.0', objective: '2.11', type: 'mcq',
+    stem: 'Which policy is best for ensuring users cannot install unapproved software on corporate workstations?',
+    choices: ['Allow-by-default policy', 'Application allowlist', 'Open guest access', 'Unrestricted admin rights'],
+    answer: [1],
+    explanation: 'Application allowlisting restricts execution to approved software.'
+  },
+  {
+    id: 45, domain: '2.0', objective: '2.11', type: 'msq',
+    stem: 'Which items are examples of preventive security controls? Select TWO.',
+    choices: ['Firewall', 'Security awareness training', 'Incident report', 'Forensic image', 'Help desk ticket'],
+    answer: [0,1],
+    explanation: 'Firewalls and training reduce the chance of incidents before they occur.'
+  },
+  {
+    id: 46, domain: '2.0', objective: '2.12', type: 'pbq-order',
+    stem: 'Place the incident response phases in a sensible order.',
+    prompt: 'Use the step numbers to arrange the lifecycle.',
+    items: [
+      'Containment',
+      'Preparation',
+      'Recovery',
+      'Lessons learned'
+    ],
+    correctOrder: [2,1,3,4],
+    explanation: 'A practical lifecycle usually begins with preparation, then containment, recovery, and lessons learned.'
+  },
+  {
+    id: 47, domain: '2.0', objective: '2.12', type: 'mcq',
+    stem: 'Which option best describes a VPN?',
+    choices: ['A private encrypted tunnel over a public network', 'A wireless access point', 'A local disk encryption tool', 'A printer-sharing protocol'],
+    answer: [0],
+    explanation: 'A VPN securely extends connectivity over an untrusted network.'
+  },
+  {
+    id: 48, domain: '2.0', objective: '2.13', type: 'mcq',
+    stem: 'A workstation is missing some OS files after a failed patch. Which tool should be used to verify and repair protected Windows files?',
+    choices: ['sfc /scannow', 'netstat -r', 'md', 'cipher /w'],
+    answer: [0],
+    explanation: 'System File Checker validates protected system files and repairs many common problems.'
+  },
+  {
+    id: 49, domain: '2.0', objective: '2.13', type: 'msq',
+    stem: 'Which tools can help analyze malware-related symptoms on Windows? Select TWO.',
+    choices: ['Task Manager', 'Event Viewer', 'Paint', 'Notepad', 'Calculator'],
+    answer: [0,1],
+    explanation: 'Task Manager and Event Viewer can reveal suspicious processes and event patterns.'
+  },
+  {
+    id: 50, domain: '2.0', objective: '2.14', type: 'mcq',
+    stem: 'Which cloud security concept means the customer is responsible for the data and identity configuration while the provider secures the platform layer?',
+    choices: ['Shared responsibility model', 'Single sign-on', 'Least functionality', 'Data remanence'],
+    answer: [0],
+    explanation: 'Shared responsibility divides security duties between provider and customer.'
+  },
+  {
+    id: 51, domain: '3.0', objective: '3.1', type: 'mcq',
+    stem: 'A user reports that an application crashes only when opening large files. What is the best first troubleshooting step?',
+    choices: ['Replace the CPU', 'Gather information and reproduce the problem', 'Format the drive', 'Remove all user profiles'],
+    answer: [1],
+    explanation: 'A structured troubleshooting approach starts with gathering information and reproducing symptoms.'
+  },
+  {
+    id: 52, domain: '3.0', objective: '3.1', type: 'msq',
+    stem: 'Which items are good sources of troubleshooting information? Select TWO.',
+    choices: ['User interview', 'Wallpaper selection', 'Event logs', 'Keyboard layout preference', 'Screen saver choice'],
+    answer: [0,2],
+    explanation: 'The user and log data provide actionable clues.'
+  },
+  {
+    id: 53, domain: '3.0', objective: '3.2', type: 'mcq',
+    stem: 'A Windows system runs out of disk space after a long update cycle. Which tool can free temporary files safely?',
+    choices: ['Disk Cleanup', 'Registry Editor', 'Group Policy Editor', 'Device Manager'],
+    answer: [0],
+    explanation: 'Disk Cleanup removes many temporary and system-generated files.'
+  },
+  {
+    id: 54, domain: '3.0', objective: '3.2', type: 'mcq',
+    stem: 'Which built-in Windows command can show active network connections and listening ports?',
+    choices: ['netstat -ano', 'chkdsk /r', 'format', 'robocopy'],
+    answer: [0],
+    explanation: 'netstat -ano is a common diagnostic command for TCP connections and ports.'
+  },
+  {
+    id: 55, domain: '3.0', objective: '3.3', type: 'mcq',
+    stem: 'A printer stops printing because the spooler service has hung. Which service should be restarted?',
+    choices: ['Print Spooler', 'Windows Defender Firewall', 'Bluetooth Support Service', 'Remote Desktop Services'],
+    answer: [0],
+    explanation: 'The Print Spooler service manages the print queue and related jobs.'
+  },
+  {
+    id: 56, domain: '3.0', objective: '3.3', type: 'msq',
+    stem: 'Which symptoms could indicate a bad cable or port rather than a software issue? Select TWO.',
+    choices: ['Intermittent network connectivity', 'Blue desktop background', 'Link light drops unexpectedly', 'Changed browser homepage', 'Calendar reminder alerts'],
+    answer: [0,2],
+    explanation: 'Unstable connectivity and link-light issues often point to cable or port problems.'
+  },
+  {
+    id: 57, domain: '3.0', objective: '3.4', type: 'mcq',
+    stem: 'A user cannot open a PDF in the default reader after a recent update. What is the most likely next step?',
+    choices: ['Change the motherboard', 'Check file associations', 'Replace the monitor', 'Disable the firewall'],
+    answer: [1],
+    explanation: 'Broken file associations are a common cause of opening issues after software changes.'
+  },
+  {
+    id: 58, domain: '3.0', objective: '3.4', type: 'msq',
+    stem: 'Which actions are reasonable after confirming a software fault? Select TWO.',
+    choices: ['Reinstall the application', 'Ignore user feedback', 'Apply a vendor patch', 'Disable backups', 'Delete all files manually'],
+    answer: [0,2],
+    explanation: 'Repairing or patching the application are common remediation steps.'
+  },
+  {
+    id: 59, domain: '3.0', objective: '3.5', type: 'pbq-match',
+    stem: 'Match the troubleshooting symptom to the most likely cause.',
+    prompt: 'Choose the best cause for each symptom.',
+    rows: [
+      { label: 'Application freezes when launching', answer: 'Corrupt installation' },
+      { label: 'Wireless connection drops near the edge of the building', answer: 'Weak signal' },
+      { label: 'Windows reboots after a failed update', answer: 'Update rollback needed' }
+    ],
+    options: ['Corrupt installation', 'Weak signal', 'Update rollback needed', 'Wrong printer driver'],
+    explanation: 'These causes align with common Core 2 troubleshooting scenarios.'
+  },
+  {
+    id: 60, domain: '3.0', objective: '3.5', type: 'pbq-order',
+    stem: 'Put the troubleshooting methodology in the best order.',
+    prompt: 'Arrange the steps using the numbers shown in the choices.',
+    items: [
+      'Test the theory to determine cause',
+      'Identify the problem',
+      'Establish a plan of action',
+      'Document findings, actions, and outcomes'
+    ],
+    correctOrder: [2,1,3,4],
+    explanation: 'The CompTIA-style workflow begins with identifying the problem, then forming and testing a theory, then documenting.'
+  },
+  {
+    id: 61, domain: '3.0', objective: '3.1', type: 'mcq',
+    stem: 'A user says a browser extension started causing crashes after a recent install. What should a technician do next?',
+    choices: ['Uninstall the extension and retest', 'Replace the SSD', 'Reimage the workstation immediately', 'Disable the monitor'],
+    answer: [0],
+    explanation: 'Removing the suspected extension is a focused step that helps isolate the issue.'
+  },
+  {
+    id: 62, domain: '3.0', objective: '3.1', type: 'msq',
+    stem: 'Which pieces of information are most useful when documenting a recurring software issue? Select TWO.',
+    choices: ['Exact error message', 'Desktop wallpaper', 'Steps to reproduce', 'Keyboard brand', 'Power cord color'],
+    answer: [0,2],
+    explanation: 'Error details and reproducible steps are essential for software troubleshooting.'
+  },
+  {
+    id: 63, domain: '3.0', objective: '3.2', type: 'mcq',
+    stem: 'Which utility is best for checking which programs launch at sign-in and may slow down a system?',
+    choices: ['Task Manager', 'Device Manager', 'Disk Management', 'Character Map'],
+    answer: [0],
+    explanation: 'Task Manager can show and manage startup applications.'
+  },
+  {
+    id: 64, domain: '3.0', objective: '3.2', type: 'mcq',
+    stem: 'A technician needs to verify that a file can be reached across the network. Which command is most appropriate?',
+    choices: ['ping', 'dir', 'assoc', 'echo'],
+    answer: [0],
+    explanation: 'ping tests basic network reachability and is often the first connectivity check.'
+  },
+  {
+    id: 65, domain: '3.0', objective: '3.3', type: 'mcq',
+    stem: 'Which service is commonly associated with network name resolution issues when it is stopped or misconfigured?',
+    choices: ['DNS Client', 'Print Spooler', 'Windows Update', 'Bluetooth Support Service'],
+    answer: [0],
+    explanation: 'DNS Client participates in local caching and name resolution behavior.'
+  },
+  {
+    id: 66, domain: '3.0', objective: '3.3', type: 'msq',
+    stem: 'Which symptoms suggest a possible RAM-related issue? Select TWO.',
+    choices: ['Random application crashes', 'Consistent typo in one document', 'Unexpected reboots', 'Missing desktop shortcut', 'Printer paper jam'],
+    answer: [0,2],
+    explanation: 'Memory faults can produce instability and unexplained reboots.'
+  },
+  {
+    id: 67, domain: '3.0', objective: '3.4', type: 'mcq',
+    stem: 'A user reports a program works in Safe Mode but not normally. What does that most strongly suggest?',
+    choices: ['A third-party startup or service conflict', 'The CPU is unsupported', 'The monitor has failed', 'The keyboard is wireless'],
+    answer: [0],
+    explanation: 'If an app works in Safe Mode, a third-party service, driver, or startup item is often involved.'
+  },
+  {
+    id: 68, domain: '3.0', objective: '3.4', type: 'msq',
+    stem: 'Which recovery actions are reasonable after a failed software update? Select TWO.',
+    choices: ['Rollback or uninstall the update', 'Ignore the error logs', 'Check for a vendor hotfix', 'Randomly delete system files', 'Disable all backups'],
+    answer: [0,2],
+    explanation: 'Rollback and vendor fixes are common and appropriate remediation steps.'
+  },
+  {
+    id: 69, domain: '3.0', objective: '3.5', type: 'pbq-match',
+    stem: 'Match the symptom to the most likely software-related cause.',
+    prompt: 'Choose the best cause for each symptom.',
+    rows: [
+      { label: 'Office app crashes only after opening a specific document type', answer: 'Corrupt file association' },
+      { label: 'VPN client fails after policy changes', answer: 'Configuration conflict' },
+      { label: 'Windows app will not launch after being removed and reinstalled', answer: 'Corrupt installation' }
+    ],
+    options: ['Corrupt installation', 'Configuration conflict', 'Corrupt file association', 'Weak signal'],
+    explanation: 'These are realistic software-troubleshooting causes for Core 2 practice.'
+  },
+  {
+    id: 70, domain: '3.0', objective: '3.5', type: 'pbq-order',
+    stem: 'Put the software troubleshooting flow in a sensible order.',
+    prompt: 'Arrange the steps from first to last.',
+    items: [
+      'Establish a theory of probable cause',
+      'Document the issue and symptoms',
+      'Test the theory and verify the result',
+      'Implement the fix and confirm full functionality'
+    ],
+    correctOrder: [2,1,3,4],
+    explanation: 'Document, theorize, test, then fix and verify is the standard pattern.'
+  },
+  {
+    id: 71, domain: '4.0', objective: '4.1', type: 'mcq',
+    stem: 'A technician receives a laptop with a swollen battery. What is the safest next action?',
+    choices: ['Continue charging it', 'Power it down and follow battery safety procedures', 'Puncture the battery to release pressure', 'Store it in a metal drawer while running'],
+    answer: [1],
+    explanation: 'A swollen lithium battery is a safety hazard and must be handled using proper disposal and safety procedures.'
+  },
+  {
+    id: 72, domain: '4.0', objective: '4.1', type: 'msq',
+    stem: 'Which actions help maintain a professional customer interaction? Select TWO.',
+    choices: ['Use clear plain language', 'Interrupt the customer often', 'Document the issue accurately', 'Make promises you cannot verify', 'Ignore body language'],
+    answer: [0,2],
+    explanation: 'Professional communication and accurate documentation are core support practices.'
+  },
+  {
+    id: 73, domain: '4.0', objective: '4.2', type: 'mcq',
+    stem: 'A user asks for a quick checklist to keep data private when traveling. Which recommendation is best?',
+    choices: ['Leave the device unlocked for convenience', 'Use screen lock and full-disk encryption', 'Disable updates permanently', 'Share the device password with a coworker'],
+    answer: [1],
+    explanation: 'Screen lock and encryption reduce exposure if the device is lost or inspected.'
+  },
+  {
+    id: 74, domain: '4.0', objective: '4.2', type: 'msq',
+    stem: 'Which behaviors support data handling best practices? Select TWO.',
+    choices: ['Use approved storage locations', 'Copy sensitive files to personal USB drives', 'Follow retention requirements', 'Discard old equipment without wiping', 'Share screenshots publicly'],
+    answer: [0,2],
+    explanation: 'Approved storage and retention policies are standard data handling controls.'
+  },
+  {
+    id: 75, domain: '4.0', objective: '4.3', type: 'mcq',
+    stem: 'Which business continuity concept focuses on restoring services to an acceptable level after an outage?',
+    choices: ['Recovery time objective', 'Least privilege', 'Change control', 'Root cause analysis'],
+    answer: [0],
+    explanation: 'RTO defines how quickly a service must be restored after disruption.'
+  },
+  {
+    id: 76, domain: '4.0', objective: '4.3', type: 'mcq',
+    stem: 'A company wants a secondary site that can take over quickly with minimal downtime. Which site type is most suitable?',
+    choices: ['Cold site', 'Warm site', 'Hot site', 'No site'],
+    answer: [2],
+    explanation: 'A hot site is highly ready and can support fast failover with minimal interruption.'
+  },
+  {
+    id: 77, domain: '3.0', objective: '3.5', type: 'mcq',
+    stem: 'A user says a Windows 11 application will not start after a recent update. Which tool is best for checking if the update introduced a known issue?',
+    choices: ['Event Viewer', 'Character Map', 'Disk Management', 'Registry Editor only'],
+    answer: [0],
+    explanation: 'Event Viewer often shows application errors that follow a software update.'
+  },
+  {
+    id: 78, domain: '4.0', objective: '4.4', type: 'msq',
+    stem: 'Which items are good post-change validation steps? Select TWO.',
+    choices: ['Confirm the system boots and works', 'Skip user verification', 'Check logs for errors', 'Turn off monitoring', 'Delete rollback media immediately'],
+    answer: [0,2],
+    explanation: 'Verification after change should include functional checks and log review.'
+  },
+  {
+    id: 79, domain: '4.0', objective: '4.5', type: 'mcq',
+    stem: 'A technician needs to dispose of a failed SSD containing confidential data. What is the safest approach?',
+    choices: ['Sell it as-is', 'Shred or degauss according to media policy', 'Store it in a desk drawer', 'Reuse it without wiping'],
+    answer: [1],
+    explanation: 'Sensitive storage media should be destroyed or sanitized according to policy.'
+  },
+  {
+    id: 80, domain: '4.0', objective: '4.5', type: 'pbq-match',
+    stem: 'Match the business process to the best description.',
+    prompt: 'Choose one process for each description.',
+    rows: [
+      { label: 'Tracks changes before they reach production', answer: 'Change management' },
+      { label: 'Protects sensitive records when disposing of hardware', answer: 'Media sanitization' },
+      { label: 'Ensures instructions are documented for future use', answer: 'Knowledge base article' }
+    ],
+    options: ['Knowledge base article', 'Media sanitization', 'Change management', 'Incident escalation'],
+    explanation: 'These practices are common in operational and support environments.'
+  },
+  {
+    id: 81, domain: '4.0', objective: '4.6', type: 'mcq',
+    stem: 'Which item best describes a service-level agreement?',
+    choices: ['A formal document defining service expectations and responsibilities', 'A password reset tool', 'A hardware driver package', 'A temporary troubleshooting checklist'],
+    answer: [0],
+    explanation: 'An SLA defines service expectations, targets, and responsibilities.'
+  },
+  {
+    id: 82, domain: '4.0', objective: '4.6', type: 'mcq',
+    stem: 'Which documentation type is most useful for a repeated solution that support staff can follow quickly?',
+    choices: ['Knowledge base article', 'Incident alert only', 'Calendar invite', 'Login banner'],
+    answer: [0],
+    explanation: 'Knowledge base articles store repeatable solutions and guidance.'
+  },
+  {
+    id: 83, domain: '4.0', objective: '4.7', type: 'msq',
+    stem: 'Which practices help maintain technician safety at a workbench? Select TWO.',
+    choices: ['Use proper ESD protection', 'Keep drinks near open systems', 'Wear appropriate PPE when needed', 'Bypass power checks', 'Leave cables loose across walkways'],
+    answer: [0,2],
+    explanation: 'ESD protection and PPE reduce physical and equipment risk.'
+  },
+  {
+    id: 84, domain: '4.0', objective: '4.7', type: 'mcq',
+    stem: 'Which tool should be used to reduce electrostatic discharge damage when working inside a PC?',
+    choices: ['ESD strap', 'Flashlight', 'Cable tester', 'Thermal paste'],
+    answer: [0],
+    explanation: 'An ESD strap helps ground the technician and protect components.'
+  },
+  {
+    id: 85, domain: '4.0', objective: '4.8', type: 'pbq-order',
+    stem: 'Put the proper customer support escalation flow in order.',
+    prompt: 'Arrange the steps logically.',
+    items: [
+      'Document the case',
+      'Escalate to the correct team',
+      'Identify that the issue exceeds your authority',
+      'Follow up and confirm resolution'
+    ],
+    correctOrder: [3,1,2,4],
+    explanation: 'Recognize the need to escalate, route properly, document, and then confirm completion.'
+  },
+  {
+    id: 86, domain: '4.0', objective: '4.8', type: 'mcq',
+    stem: 'Which response is best when a customer becomes frustrated during a support call?',
+    choices: ['Argue back', 'Stay calm and restate the issue', 'End the call immediately', 'Blame another department'],
+    answer: [1],
+    explanation: 'Calm communication helps de-escalate tense support interactions.'
+  },
+  {
+    id: 87, domain: '4.0', objective: '4.9', type: 'mcq',
+    stem: 'A business wants to reduce risk from a single vendor outage. What is the best approach?',
+    choices: ['Single source everything', 'Vendor diversification', 'Ignore contracts', 'Eliminate backups'],
+    answer: [1],
+    explanation: 'Using more than one vendor can reduce dependency risk.'
+  },
+  {
+    id: 88, domain: '4.0', objective: '4.9', type: 'msq',
+    stem: 'Which items are commonly found in acceptable use policies? Select TWO.',
+    choices: ['Prohibited software installation rules', 'Preferred font color', 'Internet and email use rules', 'CPU benchmark goals', 'Desk decoration policy only'],
+    answer: [0,2],
+    explanation: 'AUPs typically define acceptable software and communication behavior.'
+  },
+  {
+    id: 89, domain: '4.0', objective: '4.10', type: 'mcq',
+    stem: 'Which backup type copies only changes made since the last full backup?',
+    choices: ['Full backup', 'Differential backup', 'Incremental backup', 'Snapshotless backup'],
+    answer: [1],
+    explanation: 'Differential backups capture changes since the last full backup.'
+  },
+  {
+    id: 90, domain: '4.0', objective: '4.10', type: 'mcq',
+    stem: 'Which backup type is usually fastest to restore when multiple points are required?',
+    choices: ['Incremental', 'Full', 'Manual copy only', 'No backup'],
+    answer: [1],
+    explanation: 'A full backup is typically simplest and fastest to restore from alone.'
+  }
+    ];
+
+  const state = {
+    started: false,
+    mode: 'practice',
+    current: 0,
+    answers: {},
+    flags: {},
+    checked: {},
+    submitted: false,
+    startTime: null,
+    endTime: null,
+    timerSec: 0,
+    reviewFilter: 'all',
+    randomizeQuestions: true,
+    selectedDomain: 'all',
+    examTimePerQuestion: 1,
+    currentQuestions: []
+  };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function arraysEqual(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      const sa = [...a].sort();
+      const sb = [...b].sort();
+      return sa.every((v, i) => v === sb[i]);
+    }
+
+    function getDomainStats() {
+      const stats = {};
+      QUESTIONS.forEach(q => {
+        if (!stats[q.domain]) {
+          const meta = DOMAIN_INFO.find(d => d.id === q.domain) || {};
+          stats[q.domain] = { id: q.domain, name: meta.name || `Domain ${q.domain}`, count: 0 };
+        }
+        stats[q.domain].count += 1;
+      });
+      return Object.values(stats).sort((a, b) => a.id.localeCompare(b.id));
+    }
+
+    function buildQuestionPool() {
+      let pool = QUESTIONS.slice();
+      if (state.selectedDomain !== 'all') pool = pool.filter(q => String(q.domain) === String(state.selectedDomain));
+      if (state.randomizeQuestions) pool = pool.sort(() => Math.random() - 0.5);
+      return pool;
+    }
+
+    function syncCurrentQuestions() {
+      state.currentQuestions = buildQuestionPool();
+      if (state.current >= state.currentQuestions.length) state.current = Math.max(0, state.currentQuestions.length - 1);
+    }
+
+    function getStoredAnswer(q) {
+      if (q.type === 'mcq') return state.answers[q.id] ?? null;
+      if (q.type === 'msq') return state.answers[q.id] ?? [];
+      if (q.type === 'pbq-order') return state.answers[q.id] ?? Array(q.items.length).fill('');
+      if (q.type === 'pbq-match') return state.answers[q.id] ?? Array(q.rows.length).fill('');
+      return state.answers[q.id] ?? null;
+    }
+
+    function isAnswered(q) {
+      const a = getStoredAnswer(q);
+      if (q.type === 'mcq') return a !== null && a !== undefined;
+      if (q.type === 'msq') return Array.isArray(a) && a.length > 0;
+      if (q.type === 'pbq-order' || q.type === 'pbq-match') return Array.isArray(a) && a.every(v => String(v).trim() !== '');
+      return false;
+    }
+
+    function isCorrect(q) {
+      const a = getStoredAnswer(q);
+      if (!isAnswered(q)) return false;
+      if (q.type === 'mcq') return q.answer[0] === a;
+      if (q.type === 'msq') return arraysEqual(q.answer, a);
+      if (q.type === 'pbq-order') return arraysEqual(q.correctOrder, a.map(v => Number(v)));
+      if (q.type === 'pbq-match') {
+        return q.rows.every((row, idx) => a[idx] === row.answer);
+      }
+      return false;
+    }
+
+    function completionStats() {
+      const answered = QUESTIONS.filter(isAnswered).length;
+      const flagged = Object.values(state.flags).filter(Boolean).length;
+      const checked = Object.keys(state.checked).length;
+      return { answered, flagged, checked, total: state.currentQuestions.length };
+    }
+
+    function scoreSummary() {
+      const correct = QUESTIONS.filter(isCorrect).length;
+      const total = state.currentQuestions.length;
+      const percent = Math.round((correct / total) * 100);
+      const byDomain = {};
+      QUESTIONS.forEach(q => {
+        if (!byDomain[q.domain]) byDomain[q.domain] = { total: 0, correct: 0, name: DOMAIN_INFO.find(d => d.id === q.domain)?.name || q.domain };
+        byDomain[q.domain].total += 1;
+        if (isCorrect(q)) byDomain[q.domain].correct += 1;
+      });
+      return { correct, total, percent, byDomain };
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    let timer = null;
+    function startTimer() {
+      stopTimer();
+      timer = setInterval(() => {
+        if (state.mode !== 'exam' || state.submitted) return;
+        state.timerSec -= 1;
+        if (state.timerSec <= 0) {
+          state.timerSec = 0;
+          submitExam(true);
+          return;
+        }
+        render();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    function start(mode) {
+      syncCurrentQuestions();
+      state.started = true;
+      state.mode = mode;
+      state.current = 0;
+      state.answers = {};
+      state.flags = {};
+      state.checked = {};
+      state.submitted = false;
+      state.startTime = Date.now();
+      state.endTime = null;
+      state.timerSec = mode === 'exam'
+        ? Math.max(1, Number(state.examTimePerQuestion) || 1) * 60 * Math.max(1, state.currentQuestions.length)
+        : 0;
+      if (mode === 'exam') startTimer();
+      else stopTimer();
+      render();
+    }
+
+    function saveMcq(qid, idx) {
+      state.answers[qid] = idx;
+      render();
+    }
+
+    function toggleMsq(qid, idx) {
+      const existing = state.answers[qid] || [];
+      state.answers[qid] = existing.includes(idx) ? existing.filter(i => i !== idx) : [...existing, idx];
+      render();
+    }
+
+    function savePbq(qid, rowIdx, value, type) {
+      const q = QUESTIONS.find(x => x.id === qid);
+      const len = type === 'pbq-order' ? q.items.length : q.rows.length;
+      const current = state.answers[qid] || Array(len).fill('');
+      current[rowIdx] = value;
+      state.answers[qid] = current;
+      render();
+    }
+
+    function toggleFlag(qid) {
+      state.flags[qid] = !state.flags[qid];
+      render();
+    }
+
+    function checkPractice(qid) {
+      state.checked[qid] = true;
+      render();
+    }
+
+    function gotoQuestion(index) {
+      state.current = index;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextQuestion() {
+      if (state.current < state.currentQuestions.length - 1) state.current += 1;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevQuestion() {
+      if (state.current > 0) state.current -= 1;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function submitExam(auto = false) {
+      const { answered, flagged, total } = completionStats();
+      if (!auto) {
+        const unanswered = total - answered;
+        let msg = `You are about to submit.\nAnswered: ${answered}/${total}`;
+        if (unanswered > 0) msg += `\nUnanswered: ${unanswered}`;
+        if (flagged > 0) msg += `\nFlagged for review: ${flagged}`;
+        msg += '\n\nSubmit now?';
+        if (!confirm(msg)) return;
+      }
+      state.submitted = true;
+      state.endTime = Date.now();
+      stopTimer();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartSameMode() {
+      start(state.mode);
+    }
+
+    function reviewList() {
+      return QUESTIONS.filter(q => {
+        if (state.reviewFilter === 'all') return true;
+        if (state.reviewFilter === 'incorrect') return isAnswered(q) && !isCorrect(q);
+        if (state.reviewFilter === 'unanswered') return !isAnswered(q);
+        if (state.reviewFilter === 'flagged') return !!state.flags[q.id];
+        return true;
+      });
+    }
+
+    function optionClass(active, correct, wrong, disabled) {
+      let base = 'border rounded-xl p-3 transition flex gap-3 items-start '; 
+      if (disabled && correct) return base + 'border-emerald-500 bg-emerald-50';
+      if (disabled && wrong) return base + 'border-rose-500 bg-rose-50';
+      if (active) return base + 'border-brand-600 bg-blue-50';
+      return base + 'border-slate-200 hover:border-brand-500 bg-white';
+    }
+
+    function renderQuestion(q, index) {
+      const a = getStoredAnswer(q);
+      const checked = !!state.checked[q.id] || state.submitted;
+      const correct = isCorrect(q);
+      const answered = isAnswered(q);
+      const practiceFeedback = state.mode === 'practice' && checked;
+
+      let body = '';
+
+      if (q.type === 'mcq') {
+        body = q.choices.map((choice, i) => {
+          const active = a === i;
+          const isAns = q.answer[0] === i;
+          const wrong = practiceFeedback && active && !isAns;
+          const right = practiceFeedback && isAns;
+          return `
+            <button class="${optionClass(active, right, wrong, false)} w-full text-left" onclick="saveMcq(${q.id}, ${i})">
+              <span class="mt-0.5 h-5 w-5 shrink-0 rounded-full border ${active ? 'border-brand-600 bg-brand-600' : 'border-slate-300 bg-white'}"></span>
+              <span>${escapeHtml(choice)}</span>
+            </button>`;
+        }).join('');
+      }
+
+      if (q.type === 'msq') {
+        body = q.choices.map((choice, i) => {
+          const active = a.includes(i);
+          const isAns = q.answer.includes(i);
+          const wrong = practiceFeedback && active && !isAns;
+          const right = practiceFeedback && isAns;
+          return `
+            <button class="${optionClass(active, right, wrong, false)} w-full text-left" onclick="toggleMsq(${q.id}, ${i})">
+              <span class="mt-0.5 h-5 w-5 shrink-0 rounded border ${active ? 'border-brand-600 bg-brand-600' : 'border-slate-300 bg-white'}"></span>
+              <span>${escapeHtml(choice)}</span>
+            </button>`;
+        }).join('');
+      }
+
+      if (q.type === 'pbq-order') {
+        const orderOptions = [1,2,3,4].map(n => `<option value="${n}">${n}</option>`).join('');
+        body = `
+          <div class="pbq grid gap-3">
+            <p class="text-sm text-slate-600">${escapeHtml(q.prompt)}</p>
+            ${q.items.map((item, idx) => `
+              <div class="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3 items-center border border-slate-200 rounded-xl bg-white p-3">
+                <div>${idx + 1}. ${escapeHtml(item)}</div>
+                <select class="rounded-lg border border-slate-300 px-3 py-2" onchange="savePbq(${q.id}, ${idx}, this.value, 'pbq-order')">
+                  <option value="">Choose step</option>
+                  ${[1,2,3,4].map(n => `<option value="${n}" ${(a[idx] == n) ? 'selected' : ''}>Step ${n}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      if (q.type === 'pbq-match') {
+        body = `
+          <div class="pbq grid gap-3">
+            <p class="text-sm text-slate-600">${escapeHtml(q.prompt)}</p>
+            ${q.rows.map((row, idx) => `
+              <div class="grid grid-cols-1 sm:grid-cols-[1fr_220px] gap-3 items-center border border-slate-200 rounded-xl bg-white p-3">
+                <div>${escapeHtml(row.label)}</div>
+                <select class="rounded-lg border border-slate-300 px-3 py-2" onchange="savePbq(${q.id}, ${idx}, this.value, 'pbq-match')">
+                  <option value="">Choose tool</option>
+                  ${q.options.map(opt => `<option value="${escapeHtml(opt)}" ${(a[idx] === opt) ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      const feedback = practiceFeedback ? `
+        <div class="mt-4 rounded-2xl ${correct ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} border p-4">
+          <p class="font-semibold ${correct ? 'text-emerald-700' : 'text-amber-700'}">${correct ? 'Correct' : answered ? 'Not quite' : 'No answer yet'}</p>
+          <p class="explanation mt-2 text-sm text-slate-700">${escapeHtml(q.explanation)}</p>
+        </div>` : '';
+
+      const submittedFeedback = state.submitted ? `
+        <div class="mt-4 rounded-2xl ${correct ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border p-4">
+          <p class="font-semibold ${correct ? 'text-emerald-700' : 'text-rose-700'}">${correct ? 'Correct' : 'Incorrect or incomplete'}</p>
+          <p class="explanation mt-2 text-sm text-slate-700">${escapeHtml(q.explanation)}</p>
+        </div>` : '';
+
+      return `
+        <section class="glass shadow-soft rounded-3xl p-5 md:p-7 border border-white/70">
+          <div class="flex flex-wrap gap-2 items-center justify-between">
+            <div class="flex flex-wrap items-center gap-2 text-sm">
+              <span class="rounded-full bg-blue-100 text-blue-700 px-3 py-1 font-medium">Question ${index + 1} of ${state.currentQuestions.length}</span>
+              <span class="rounded-full bg-slate-200 text-slate-700 px-3 py-1">${q.type.toUpperCase()}</span>
+              <span class="rounded-full bg-violet-100 text-violet-700 px-3 py-1">Domain ${q.domain}</span>
+              <span class="rounded-full bg-slate-100 text-slate-600 px-3 py-1">Obj ${q.objective}</span>
+            </div>
+            <button onclick="toggleFlag(${q.id})" class="rounded-xl px-4 py-2 border ${state.flags[q.id] ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-700'}">${state.flags[q.id] ? 'Flagged' : 'Flag for review'}</button>
+          </div>
+          <div class="question-stem mt-5">
+            <h2 class="text-xl md:text-2xl font-semibold leading-snug">${escapeHtml(q.stem)}</h2>
+          </div>
+          <div class="mt-5 grid gap-3">${body}</div>
+          ${feedback}
+          ${submittedFeedback}
+          <div class="mt-6 flex flex-wrap gap-3">
+            ${state.mode === 'practice' && !state.submitted ? `<button onclick="checkPractice(${q.id})" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2">Check answer</button>` : ''}
+            <button onclick="prevQuestion()" class="rounded-xl bg-white border border-slate-300 px-4 py-2 ${index === 0 ? 'opacity-50 pointer-events-none' : ''}">Previous</button>
+            <button onclick="nextQuestion()" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 ${index === state.currentQuestions.length - 1 ? 'opacity-50 pointer-events-none' : ''}">Next</button>
+          </div>
+        </section>`;
+    }
+
+    function renderWelcome() {
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <main>
+          <section class="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800 text-white">
+            <div class="max-w-7xl mx-auto px-4 py-14 md:py-20">
+              <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm">
+                  MLATech • <a href="https://mohammadlotfi.com" target="_blank" rel="noopener noreferrer" class="underline decoration-white/40 hover:decoration-white">mohammadlotfi.com</a>
+                </div>
+
+                <h1 class="mt-6 text-4xl md:text-6xl font-bold tracking-tight">
+                  CompTIA A+ Core 2 (220-1202) Lab Simulator
+                </h1>
+
+                <p class="mt-5 text-lg text-slate-200">
+                  Practice with a realistic, mobile-friendly A+ Core 2 simulator built around the current V15 exam objectives for Operating Systems, Security, Software Troubleshooting, and Operational Procedures.
+                </p>
+
+                <div class="mt-8 rounded-3xl bg-white/10 border border-white/15 p-5 grid gap-4">
+                  <div class="grid md:grid-cols-2 gap-4">
+                    <label class="grid gap-2 text-sm">
+                      <span>Mode</span>
+                      <select id="modeSelect" class="rounded-xl border border-white/20 bg-slate-900/40 px-3 py-2">
+                        <option value="practice">Practice mode</option>
+                        <option value="exam">Exam mode</option>
+                      </select>
+                    </label>
+
+                    <label class="grid gap-2 text-sm">
+                      <span>Category</span>
+                      <select id="domainSelect" class="rounded-xl border border-white/20 bg-slate-900/40 px-3 py-2">
+                        <option value="all">ALL</option>
+                        ${getDomainStats().map(d => `<option value="${d.id}">${d.id} - ${escapeHtml(d.name)} (${d.count})</option>`).join('')}
+                      </select>
+                    </label>
+                  </div>
+
+                  <div class="grid md:grid-cols-2 gap-4">
+                    <label class="flex items-center gap-3 text-sm">
+                      <input id="randomizeToggle" type="checkbox" class="h-4 w-4" checked>
+                      Randomize questions
+                    </label>
+
+                    <label class="grid gap-2 text-sm">
+                      <span>Exam time per question (minutes)</span>
+                      <input id="timePerQuestion" type="number" min="1" value="1" class="rounded-xl border border-white/20 bg-slate-900/40 px-3 py-2">
+                    </label>
+                  </div>
+
+                  <button onclick="beginSelectedMode()" class="rounded-2xl bg-brand-500 text-white px-6 py-3 font-semibold hover:bg-brand-600">
+                    Start
+                  </button>
+                </div>
+
+                <div class="mt-5 text-sm text-slate-300">
+                  Includes MCQ, MSQ, PBQ-style questions, question navigation, flag for review, and timed exam practice.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="max-w-7xl mx-auto px-4 py-10 grid lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 grid md:grid-cols-2 gap-6">
+              <article class="rounded-3xl bg-white shadow-soft p-6">
+                <h2 class="text-xl font-semibold">What this simulator does</h2>
+                <p class="mt-4 text-slate-700">
+                  This simulator gives students a CompTIA A+-style practice experience with realistic navigation, review tools, and original questions aligned to the 220-1202 Core 2 blueprint.
+                </p>
+              </article>
+
+              <article class="rounded-3xl bg-white shadow-soft p-6">
+                <h2 class="text-xl font-semibold">Exam coverage</h2>
+                <p class="mt-4 text-slate-700">
+                  The current version follows the official Core 2 domains: Operating Systems, Security, Software Troubleshooting, and Operational Procedures.
+                </p>
+              </article>
+
+              <article class="rounded-3xl bg-white shadow-soft p-6 md:col-span-2">
+                <h2 class="text-xl font-semibold">Built for real exam practice</h2>
+                <p class="mt-4 text-slate-700">
+                  Use Practice Mode for instant feedback or Exam Mode for a timed run with submission warnings, flagged-question review, and results analysis.
+                </p>
+              </article>
+
+              <article class="rounded-3xl bg-white shadow-soft p-6 md:col-span-2">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                  <div>
+                    <h2 class="text-xl font-semibold">Domain map</h2>
+                    <p class="mt-1 text-sm text-slate-600">Counts update automatically from the loaded question bank.</p>
+                  </div>
+                  <button onclick="renderDomainMap()" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 hover:border-brand-500 hover:text-brand-700">
+                    Refresh counts
+                  </button>
+                </div>
+
+                <div id="domain-map" class="mt-4 grid sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+              </article>
+            </div>
+
+            <aside class="rounded-3xl bg-white shadow-soft p-6 h-fit">
+              <h2 class="text-xl font-semibold">MLATech</h2>
+              <p class="mt-4 text-slate-700">
+                MLATech is the brand for this project by Mohammad Lotfi. Learn more at
+                <a href="https://mohammadlotfi.com" target="_blank" rel="noopener noreferrer" class="text-brand-700 underline">
+                  mohammadlotfi.com
+                </a>.
+              </p>
+            </aside>
+          </section>
+        </main>`;
+    }
+
+      function getDomainStats() {
+        const stats = {};
+        (QUESTIONS || []).forEach(q => {
+          if (!stats[q.domain]) {
+            const meta = (DOMAIN_INFO || []).find(d => d.id === q.domain) || {};
+            stats[q.domain] = {
+              id: q.domain,
+              name: meta.name || `Domain ${q.domain}`,
+              weight: meta.weight ?? null,
+              count: 0
+            };
+          }
+          stats[q.domain].count += 1;
+        });
+        return Object.values(stats).sort((a, b) => a.id.localeCompare(b.id));
+      }
+
+      function renderDomainMap() {
+        const el = document.getElementById('domain-map');
+        if (!el) return;
+        const stats = getDomainStats();
+        el.innerHTML = stats.map(d => `
+          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50">
+            <div class="text-sm text-slate-500">${d.id}</div>
+            <div class="mt-1 font-semibold">${d.name}</div>
+            <div class="mt-2 text-sm text-slate-700">${d.weight !== null ? `Official weight: ${d.weight}%` : 'Official weight: not set'}</div>
+            <div class="text-sm text-slate-700">Loaded questions: ${d.count}</div>
+          </div>
+        `).join('');
+      }
+
+      if (typeof QUESTIONS !== 'undefined') {
+        const _oldRender = window.render;
+        window.render = function() {
+          if (_oldRender) _oldRender();
+          setTimeout(renderDomainMap, 0);
+        };
+        document.addEventListener('DOMContentLoaded', renderDomainMap);
+      }
+
+    function renderExam() {
+      const q = state.currentQuestions[state.current];
+      const stats = completionStats();
+      const progress = Math.round((stats.answered / stats.total) * 100);
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+          <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm text-slate-500">MLATech • mohammadlotfi.com</div>
+              <div class="font-semibold">A+ Core 2 Lab Simulator - ${state.mode === 'practice' ? 'Practice Mode' : 'Exam Mode'}</div>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center text-sm">
+              <span class="rounded-full bg-slate-100 px-3 py-2">Answered ${stats.answered}/${stats.total}</span>
+              <span class="rounded-full bg-amber-100 text-amber-800 px-3 py-2">Flagged ${stats.flagged}</span>
+              ${state.mode === 'exam' ? `<span class="rounded-full ${state.timerSec < 300 ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'} px-3 py-2 font-semibold">Time ${formatTime(state.timerSec)}</span>` : `<span class="rounded-full bg-emerald-100 text-emerald-700 px-3 py-2">Checked ${stats.checked}</span>`}
+              <button onclick="submitExam()" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-4 py-2">Submit</button>
+            </div>
+          </div>
+          <div class="h-2 bg-slate-200">
+            <div class="h-2 bg-brand-600" style="width:${progress}%"></div>
+          </div>
+        </div>
+
+        <main class="max-w-7xl mx-auto px-4 py-6 grid lg:grid-cols-[280px_1fr] gap-6">
+          <aside class="rounded-3xl bg-white shadow-soft p-5 h-fit lg:sticky lg:top-24">
+            <div class="flex items-center justify-between">
+              <h2 class="font-semibold">Question navigator</h2>
+              <button onclick="render()" class="text-sm text-brand-700">Refresh</button>
+            </div>
+            <div class="mt-4 grid grid-cols-5 gap-2">
+              ${state.currentQuestions.map((item, idx) => {
+                const answered = isAnswered(item);
+                const flagged = !!state.flags[item.id];
+                const current = idx === state.current;
+                let cls = 'h-11 rounded-xl text-sm font-semibold border ';
+                if (current) cls += 'bg-brand-600 text-white border-brand-600';
+                else if (flagged) cls += 'bg-amber-100 text-amber-800 border-amber-300';
+                else if (answered) cls += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                else cls += 'bg-slate-50 text-slate-700 border-slate-200';
+                return `<button onclick="gotoQuestion(${idx})" class="${cls}">${idx + 1}</button>`;
+              }).join('')}
+            </div>
+            <div class="mt-5 text-sm text-slate-600 grid gap-2">
+              <div><span class="inline-block h-3 w-3 rounded-full bg-brand-600 mr-2"></span>Current</div>
+              <div><span class="inline-block h-3 w-3 rounded-full bg-emerald-500 mr-2"></span>Answered</div>
+              <div><span class="inline-block h-3 w-3 rounded-full bg-amber-400 mr-2"></span>Flagged</div>
+              <div><span class="inline-block h-3 w-3 rounded-full bg-slate-300 mr-2"></span>Unanswered</div>
+            </div>
+            <div class="mt-5 border-t pt-5">
+              <h3 class="font-semibold">Domain coverage</h3>
+              <div class="mt-3 grid gap-3 text-sm">
+                ${DOMAIN_INFO.filter(d => d.count > 0).map(d => {
+                  const total = QUESTIONS.filter(q => q.domain === d.id).length;
+                  const answered = QUESTIONS.filter(q => q.domain === d.id && isAnswered(q)).length;
+                  const pct = total ? Math.round((answered/total)*100) : 0;
+                  return `
+                    <div>
+                      <div class="flex justify-between mb-1"><span>${d.name}</span><span>${answered}/${total}</span></div>
+                      <div class="h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-2 bg-violet-500" style="width:${pct}%"></div></div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </aside>
+          <section>${renderQuestion(q, state.current)}</section>
+        </main>`;
+    }
+
+    function renderResults() {
+      const summary = scoreSummary();
+      const elapsedSec = state.endTime && state.startTime ? Math.round((state.endTime - state.startTime) / 1000) : 0;
+      const list = reviewList();
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <main class="max-w-7xl mx-auto px-4 py-8 grid gap-6">
+          <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800 text-white p-6 md:p-8 shadow-soft">
+            <div class="flex flex-wrap gap-4 items-end justify-between">
+              <div>
+                <div class="text-sm text-slate-300">MLATech • Final review</div>
+                <h1 class="mt-2 text-3xl md:text-4xl font-bold">${summary.percent}% score</h1>
+                <p class="mt-3 text-slate-200">You answered ${summary.correct} out of ${summary.total} questions correctly in ${formatTime(elapsedSec)}.</p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="restartSameMode()" class="rounded-xl bg-white text-slate-900 px-4 py-3 font-semibold">Retake ${state.mode === 'practice' ? 'Practice' : 'Exam'}</button>
+                <button onclick="state.started=false; state.submitted=false; stopTimer(); render();" class="rounded-xl bg-brand-500 text-white px-4 py-3 font-semibold">Back to welcome</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid lg:grid-cols-3 gap-6">
+            <article class="rounded-3xl bg-white shadow-soft p-6 lg:col-span-2">
+              <h2 class="text-xl font-semibold">Domain results</h2>
+              <div class="mt-4 grid sm:grid-cols-2 gap-4">
+                ${Object.entries(summary.byDomain).map(([id, info]) => {
+                  const pct = Math.round((info.correct / info.total) * 100);
+                  return `
+                    <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50">
+                      <div class="text-sm text-slate-500">${id}</div>
+                      <div class="font-semibold mt-1">${info.name}</div>
+                      <div class="mt-2 text-sm text-slate-700">Correct ${info.correct}/${info.total} (${pct}%)</div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </article>
+            <aside class="rounded-3xl bg-white shadow-soft p-6">
+              <h2 class="text-xl font-semibold">Review filters</h2>
+              <div class="mt-4 grid gap-2">
+                ${[
+                  ['all', 'All questions'],
+                  ['incorrect', 'Incorrect'],
+                  ['unanswered', 'Unanswered'],
+                  ['flagged', 'Flagged']
+                ].map(([val, label]) => `<button onclick="state.reviewFilter='${val}'; render();" class="rounded-xl border px-4 py-2 text-left ${state.reviewFilter === val ? 'bg-brand-600 text-white border-brand-600' : 'bg-white border-slate-200'}">${label}</button>`).join('')}
+              </div>
+            </aside>
+          </section>
+
+          <section class="rounded-3xl bg-white shadow-soft p-6">
+            <h2 class="text-xl font-semibold">Question review</h2>
+            <div class="mt-4 grid gap-4">
+              ${list.map((q, idx) => `
+                <div class="border border-slate-200 rounded-2xl p-4 ${isCorrect(q) ? 'bg-emerald-50' : 'bg-rose-50'}">
+                  <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <span class="rounded-full bg-white/80 border border-slate-200 px-3 py-1">Q${q.id}</span>
+                    <span class="rounded-full bg-white/80 border border-slate-200 px-3 py-1">${q.type.toUpperCase()}</span>
+                    <span class="rounded-full bg-white/80 border border-slate-200 px-3 py-1">${q.domain}</span>
+                    ${state.flags[q.id] ? '<span class="rounded-full bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1">Flagged</span>' : ''}
+                  </div>
+                  <p class="mt-3 font-medium">${escapeHtml(q.stem)}</p>
+                  <p class="mt-2 text-sm ${isCorrect(q) ? 'text-emerald-700' : 'text-rose-700'}">${isCorrect(q) ? 'Correct' : 'Incorrect or incomplete'}</p>
+                  <p class="mt-2 text-sm text-slate-700">${escapeHtml(q.explanation)}</p>
+                </div>`).join('')}
+            </div>
+          </section>
+        </main>`;
+    }
+    function beginSelectedMode() {
+      state.mode = document.getElementById('modeSelect').value;
+      state.selectedDomain = document.getElementById('domainSelect').value;
+      state.randomizeQuestions = document.getElementById('randomizeToggle').checked;
+      state.examTimePerQuestion = Math.max(1, Number(document.getElementById('timePerQuestion').value) || 1);
+      start(state.mode);
+    }
+
+    function render() {
+      if (!state.started) return renderWelcome();
+      if (state.submitted) return renderResults();
+      return renderExam();
+    }
+
+    render();
+  </script>
+</body>
+</html>
+
+
